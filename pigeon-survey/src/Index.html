@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC Pigeon Count</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f4f0e4; --paper:#fffdf7; --moss:#3e6b4a; --moss-dark:#2c4d36; --sage:#a9c1a0;
+    --slate:#5b6475; --slate-light:#c9cfd9; --ink:#1f2a22; --ink2:#556158;
+    --neck-green:#2f8a6b; --neck-purple:#7a58a8; --coral:#d9776a; --amber:#e8a33b;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink); background:var(--cream);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(169,193,160,.45) 0 120px, transparent 121px),
+      radial-gradient(circle at 92% 30%, rgba(122,88,168,.10) 0 160px, transparent 161px),
+      radial-gradient(circle at 5% 75%, rgba(47,138,107,.10) 0 140px, transparent 141px);
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+  h1,h2{font-family:"Fraunces",Georgia,serif;letter-spacing:-.01em}
+
+  /* hero */
+  .hero{text-align:center;padding:8px 6px 4px;position:relative}
+  .badge{display:inline-flex;gap:8px;align-items:center;background:var(--paper);border:1px solid #e3dccb;
+    border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--moss-dark)}
+  .badge i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--neck-green),var(--neck-purple))}
+  .hero-art{width:min(250px,64vw);display:block;margin:10px auto -6px}
+  .hero h1{font-size:clamp(30px,8vw,40px);line-height:1.08;margin:6px 0 10px;color:var(--moss-dark)}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--neck-green),var(--neck-purple));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--ink2);font-size:16px;line-height:1.5;margin:0 auto 18px;max-width:440px}
+
+  /* progress */
+  .steps{display:flex;gap:6px;justify-content:center;margin:4px 0 18px}
+  .steps span{height:6px;width:46px;border-radius:6px;background:#ddd6c4;transition:background .3s}
+  .steps span.done{background:linear-gradient(90deg,var(--neck-green),var(--neck-purple))}
+
+  /* cards */
+  .card{background:var(--paper);border-radius:var(--radius);padding:22px 20px 24px;margin-bottom:16px;
+    box-shadow:0 1px 0 #e7e0cf, 0 10px 30px -18px rgba(44,77,54,.45);border:1px solid #ece5d4;position:relative}
+  .qnum{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--moss)}
+  .card h2{font-size:21px;line-height:1.25;margin:6px 0 4px}
+  .hint{color:var(--ink2);font-size:14px;margin:0 0 16px}
+
+  /* Q1 slider */
+  .readout{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 4px}
+  .readout b{font-family:"Fraunces",Georgia,serif;font-size:56px;line-height:1;color:var(--moss-dark);min-width:1.4em;text-align:right}
+  .readout span{color:var(--ink2);font-weight:700}
+  .readout.untouched b{color:#b9b3a3}
+  .flock{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:30px;margin:8px 0 14px}
+  .flock svg{width:26px;height:20px;animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  .flock .more{font-size:13px;font-weight:800;color:var(--neck-purple);align-self:center;margin-left:4px}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;cursor:pointer;--fill:30%}
+  input[type=range]:focus{outline:none}
+  input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:12px;
+    background:linear-gradient(90deg,var(--neck-green),var(--neck-purple)) 0/var(--fill) 100% no-repeat,#e4decf}
+  input[type=range]::-moz-range-track{height:12px;border-radius:12px;background:#e4decf}
+  input[type=range]::-moz-range-progress{height:12px;border-radius:12px;background:linear-gradient(90deg,var(--neck-green),var(--neck-purple))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;
+    background:#fff;border:3px solid var(--moss-dark);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--moss-dark)}
+  input[type=range].untouched::-webkit-slider-thumb{border-color:#b9b3a3}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(47,138,107,.3)}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2);padding:2px 4px 0}
+  .stepper{display:flex;justify-content:center;gap:10px;margin-top:12px}
+  .stepper button{border:1px solid #d9d1bd;background:#fff;border-radius:12px;width:44px;height:38px;font-size:20px;font-weight:800;color:var(--moss-dark);cursor:pointer}
+
+  /* Q2 scale */
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .scale button{aspect-ratio:1/1.15;border-radius:12px;border:1.5px solid #ddd5c2;background:#fff;
+    font:800 17px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer;transition:transform .12s, background .15s}
+  .scale button:active{transform:scale(.94)}
+  .scale button.on{color:#fff;border-color:transparent;background:linear-gradient(160deg,var(--neck-green),var(--neck-purple))}
+  .scale-ends{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;color:var(--ink2)}
+  .scale-ends div{display:flex;align-items:center;gap:6px;max-width:48%}
+  .scale-ends div:last-child{text-align:right;justify-content:flex-end}
+  .scale-ends svg{flex:none;width:26px;height:26px}
+  .scale-word{text-align:center;font-weight:800;color:var(--moss);min-height:22px;margin-top:10px;font-size:15px}
+  @media (max-width:420px){ .scale{grid-template-columns:repeat(5,1fr)} }
+
+  /* Q3 location */
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chip{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;border:1.5px solid #ddd5c2;background:#fff;
+    font:700 15px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+  .chip .dot{width:14px;height:14px;border-radius:50%;border:2px solid #b9b3a3;flex:none}
+  .chip.on{border-color:var(--moss);background:#eef4ea}
+  .chip.on .dot{border-color:var(--moss);background:radial-gradient(circle,var(--moss) 0 4px,transparent 5px)}
+  .chip.other{grid-column:1/-1}
+  .field{margin-top:14px;display:none}
+  .field.show{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+  .field label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+  .field label small{font-weight:600;color:var(--ink2)}
+  .field input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #d9d1bd;background:#fff;
+    font:600 16px "Nunito Sans",sans-serif;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 4px rgba(62,107,74,.15)}
+  .err{color:#b4442f;font-size:13px;font-weight:700;margin-top:6px;min-height:1em}
+
+  /* submit */
+  .submit{width:100%;padding:17px;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,var(--moss) 0%,var(--neck-green) 45%,var(--neck-purple) 100%);
+    color:#fff;font:800 18px "Nunito Sans",sans-serif;box-shadow:0 10px 24px -12px rgba(62,107,74,.9);
+    display:flex;align-items:center;justify-content:center;gap:10px;transition:filter .15s,opacity .2s}
+  .submit:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .submit:not(:disabled):hover{filter:brightness(1.06)}
+  .need{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px;min-height:1em}
+  .privacy{font-size:12.5px;color:var(--ink2);text-align:center;line-height:1.5;margin-top:22px}
+
+  /* thanks */
+  #thanks{display:none;text-align:center}
+  #thanks.show{display:block;animation:fade .3s}
+  #thanks .card{padding:30px 22px}
+  #thanks h2{font-size:28px;margin:8px 0 6px;color:var(--moss-dark)}
+  #thanks p{color:var(--ink2);line-height:1.55;margin:8px 0}
+  .stat{margin:18px auto 6px;background:#eef4ea;border-radius:16px;padding:16px;max-width:380px}
+  .stat b{display:block;font-family:"Fraunces",Georgia,serif;font-size:32px;margin:4px 0;color:var(--moss-dark)}
+  .fly{width:120px;animation:fly 2.6s ease-in-out infinite}
+  @keyframes fly{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  .linkbtn{background:none;border:0;color:var(--moss);font:800 14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer;margin-top:10px}
+  .preview{position:fixed;bottom:10px;right:10px;background:#1f2a22;color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;opacity:.85;display:none}
+  footer{text-align:center;font-size:12px;color:#8b8a7c;margin-top:26px}
+</style>
+</head>
+<body>
+
+<!-- reusable pigeon icon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="neckGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8a6b"/><stop offset="1" stop-color="#7a58a8"/>
+    </linearGradient>
+    <symbol id="pigeonIcon" viewBox="0 0 26 20">
+      <path d="M20 12 L26 13.5 L25 15.5 L19 14.5Z" fill="#4c5465"/>
+      <ellipse cx="14" cy="12" rx="8" ry="5.4" fill="#8e97ab"/>
+      <path d="M11 9.5 Q16 7.5 21 11 Q16 12.5 11 11.8Z" fill="#6f7890"/>
+      <path d="M8.5 6 Q10 10 12 11 L8 11.5 Q6 9 6.4 7Z" fill="url(#neckGrad)"/>
+      <circle cx="7.4" cy="5.4" r="3.1" fill="#7f889c"/>
+      <circle cx="6.6" cy="4.9" r=".9" fill="#e8732a"/>
+      <path d="M4.5 5.6 L2.2 6.6 L4.6 6.9Z" fill="#3a3a3a"/>
+      <path d="M13 17 v2.4 M16 17 v2.4" stroke="#d9776a" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div id="survey">
+    <header class="hero">
+      <span class="badge"><i></i>Community pigeon count</span>
+      <svg class="hero-art" viewBox="0 0 240 170" role="img" aria-label="Illustration of a pigeon standing on a leafy branch">
+        <defs>
+          <linearGradient id="neck2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2f8a6b"/><stop offset=".55" stop-color="#4a7f9c"/><stop offset="1" stop-color="#7a58a8"/>
+          </linearGradient>
+          <linearGradient id="body2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a7afc0"/><stop offset="1" stop-color="#8790a4"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="120" cy="160" rx="96" ry="7" fill="#d9d1bd" opacity=".7"/>
+        <!-- branch & leaves -->
+        <path d="M18 148 Q120 136 226 146" stroke="#6b5640" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M40 146 q-8 -18 6 -26 q8 14 -6 26z" fill="#5f9467"/>
+        <path d="M58 145 q4 -20 20 -20 q-2 16 -20 20z" fill="#7cae7a"/>
+        <path d="M188 144 q-4 -20 -20 -22 q0 16 20 22z" fill="#5f9467"/>
+        <path d="M206 146 q10 -14 26 -10 q-10 12 -26 10z" fill="#7cae7a"/>
+        <!-- tail -->
+        <path d="M168 104 L222 116 Q224 124 218 128 L164 120Z" fill="#4c5465"/>
+        <path d="M200 112 L221 117 Q223 122 219 125 L198 121Z" fill="#2f3440"/>
+        <!-- body -->
+        <ellipse cx="128" cy="104" rx="58" ry="36" fill="url(#body2)"/>
+        <!-- wing -->
+        <path d="M100 88 Q150 70 192 108 Q150 122 104 112 Z" fill="#7a8399"/>
+        <path d="M128 92 Q150 96 168 108" stroke="#353a46" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M120 101 Q144 104 160 113" stroke="#353a46" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <!-- neck -->
+        <path d="M74 62 Q78 92 100 104 L84 112 Q62 100 60 74Z" fill="url(#neck2)"/>
+        <!-- head -->
+        <circle cx="70" cy="56" r="20" fill="#8a93a8"/>
+        <ellipse cx="54" cy="58" rx="5" ry="3.4" fill="#eef0f3"/>
+        <path d="M51 57 L34 63 L51 64Z" fill="#3a3a3a"/>
+        <circle cx="64" cy="51" r="5" fill="#e8732a"/>
+        <circle cx="64" cy="51" r="2.4" fill="#141414"/>
+        <circle cx="65" cy="50" r=".9" fill="#fff"/>
+        <!-- legs -->
+        <path d="M118 138 v10 M138 138 v10" stroke="#d9776a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M110 148 h16 M130 148 h16" stroke="#d9776a" stroke-width="4" stroke-linecap="round"/>
+        <!-- city skyline hint -->
+        <g fill="#c9cfd9" opacity=".55">
+          <rect x="196" y="40" width="12" height="48" rx="2"/><rect x="211" y="22" width="14" height="66" rx="2"/>
+          <rect x="182" y="58" width="11" height="30" rx="2"/>
+        </g>
+      </svg>
+      <h1>How many pigeons live <em>near you?</em></h1>
+      <p>A 30-second, anonymous survey on how the city around you shapes its pigeon population.</p>
+      <div class="steps" aria-hidden="true"><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>
+    </header>
+
+    <form id="form" novalidate>
+      <!-- Q1 -->
+      <section class="card" aria-labelledby="q1t">
+        <div class="qnum">Question 1 of 3</div>
+        <h2 id="q1t">On an average day, about how many pigeons do you see near your home?</h2>
+        <p class="hint">Think of your block and the streets right around it. A rough guess is fine.</p>
+        <div class="readout untouched" id="readout" aria-live="polite"><b id="pVal">?</b><span id="pUnit">slide to answer</span></div>
+        <div class="flock" id="flock" aria-hidden="true"></div>
+        <input type="range" id="pigeons" min="0" max="100" step="1" value="20" class="untouched"
+               aria-label="Pigeons seen per day near your home, 0 to 100 or more">
+        <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100+</span></div>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="One fewer pigeon">−</button>
+          <button type="button" id="plus" aria-label="One more pigeon">+</button>
+        </div>
+      </section>
+
+      <!-- Q2 -->
+      <section class="card" aria-labelledby="q2t">
+        <div class="qnum">Question 2 of 3</div>
+        <h2 id="q2t">On a scale of 1–10, how urban is the area where you live?</h2>
+        <p class="hint">Your gut feeling is what we want.</p>
+        <div class="scale" id="scale" role="radiogroup" aria-labelledby="q2t"></div>
+        <div class="scale-word" id="scaleWord" aria-live="polite"></div>
+        <div class="scale-ends">
+          <div><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="10" r="7" fill="#7cae7a"/><rect x="12" y="15" width="2.5" height="9" fill="#6b5640"/></svg>1 · Quiet, leafy, lots of open space</div>
+          <div>10 · Dense blocks, busy sidewalks<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="6" height="15" fill="#8790a4"/><rect x="9" y="3" width="7" height="21" fill="#5b6475"/><rect x="17" y="12" width="6" height="12" fill="#8790a4"/></svg></div>
+        </div>
+      </section>
+
+      <!-- Q3 -->
+      <section class="card" aria-labelledby="q3t">
+        <div class="qnum">Question 3 of 3</div>
+        <h2 id="q3t">Where do you live?</h2>
+        <p class="hint">Pick your borough. Your ZIP code helps us map the results.</p>
+        <div class="chips" id="chips" role="radiogroup" aria-labelledby="q3t"></div>
+        <div class="field" id="placeField">
+          <label for="place">City / town and state <small>(e.g. Hoboken, NJ)</small></label>
+          <input id="place" maxlength="80" autocomplete="address-level2" placeholder="City, State">
+        </div>
+        <div class="field" id="zipField">
+          <label for="zip">ZIP code <small>(optional)</small></label>
+          <input id="zip" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="postal-code" placeholder="e.g. 11379">
+          <div class="err" id="zipErr"></div>
+        </div>
+      </section>
+
+      <button class="submit" id="submit" type="submit" disabled>
+        <svg width="26" height="20" aria-hidden="true"><use href="#pigeonIcon"/></svg>
+        <span id="submitText">Submit my pigeon count</span>
+      </button>
+      <div class="need" id="need">Answer all 3 questions to submit.</div>
+      <div class="err" id="serverErr" style="text-align:center"></div>
+    </form>
+    <p class="privacy">Anonymous: we don't collect names, emails, or exact addresses. We keep only your three answers and the time you submitted.</p>
+  </div>
+
+  <div id="thanks" aria-live="polite">
+    <div class="card">
+      <svg class="fly" viewBox="0 0 26 20" aria-hidden="true"><use href="#pigeonIcon"/></svg>
+      <h2>Coo-rrect! Thank you.</h2>
+      <p id="thanksTotal">Your answers were recorded.</p>
+      <div class="stat" id="stat" hidden>
+        <span id="statLabel"></span>
+        <b id="statVal"></b>
+        <span id="statSub"></span>
+      </div>
+      <p>Share the survey with a friend from another borough. More neighborhoods make the data more reliable.</p>
+      <button class="linkbtn" id="again" type="button">Submit another response for a different home</button>
+    </div>
+  </div>
+
+  <footer>Pigeon Count · open-source survey</footer>
+</div>
+<div class="preview" id="previewTag">Preview mode: responses aren't saved</div>
+
+<script>
+(function(){
+  // Edit to match BOROUGHS in Code.gs. Keep 'Outside NYC' last (or rename it everywhere).
+  var BOROUGHS = ['Manhattan','Brooklyn','Queens','The Bronx','Staten Island','Outside NYC'];
+  var URBAN_WORDS = {1:'Very rural / quiet',2:'Rural',3:'Mostly open space',4:'Suburban',5:'Suburban, some shops',
+    6:'Mix of houses and stores',7:'Busy neighborhood',8:'Urban',9:'Very urban',10:'Extremely dense city'};
+  var state = {pigeons:null, urban:null, borough:null};
+  var live = (typeof google !== 'undefined' && google.script && google.script.run);
+  if (!live) document.getElementById('previewTag').style.display = 'block';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var slider = $('pigeons');
+
+  /* ---------- Q1 ---------- */
+  function drawFlock(n){
+    var f = $('flock'), icons = n === 0 ? 0 : Math.min(10, Math.max(1, Math.round(n/10)));
+    var html = '';
+    for (var i=0;i<icons;i++) html += '<svg viewBox="0 0 26 20"><use href="#pigeonIcon"/></svg>';
+    if (n === 0) html = '<span class="more" style="color:#8b8a7c">no pigeons</span>';
+    else if (n >= 100) html += '<span class="more">a whole flock!</span>';
+    f.innerHTML = html;
+  }
+  function setPigeons(v, touched){
+    v = Math.max(0, Math.min(100, v));
+    slider.value = v;
+    slider.style.setProperty('--fill', v + '%');
+    if (touched){
+      state.pigeons = v;
+      slider.classList.remove('untouched'); $('readout').classList.remove('untouched');
+      $('pVal').textContent = v >= 100 ? '100+' : v;
+      $('pUnit').textContent = v === 1 ? 'pigeon a day' : 'pigeons a day';
+      drawFlock(v);
+      slider.setAttribute('aria-valuetext', (v >= 100 ? '100 or more' : v) + ' pigeons per day');
+    }
+    update();
+  }
+  slider.addEventListener('input', function(){ setPigeons(+slider.value, true); });
+  slider.addEventListener('pointerdown', function(){ if (state.pigeons === null) setPigeons(+slider.value, true); });
+  $('minus').onclick = function(){ setPigeons((state.pigeons === null ? +slider.value : state.pigeons) - 1, true); };
+  $('plus').onclick  = function(){ setPigeons((state.pigeons === null ? +slider.value : state.pigeons) + 1, true); };
+  setPigeons(20, false);
+
+  /* ---------- Q2 ---------- */
+  var scale = $('scale');
+  for (var i=1;i<=10;i++){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = i; b.setAttribute('role','radio'); b.setAttribute('aria-checked','false');
+    b.setAttribute('aria-label', i + ' out of 10, ' + URBAN_WORDS[i]);
+    b.onclick = (function(n){ return function(){
+      state.urban = n;
+      Array.prototype.forEach.call(scale.children, function(c, idx){
+        var on = idx + 1 === n; c.classList.toggle('on', on); c.setAttribute('aria-checked', on);
+      });
+      $('scaleWord').textContent = n + ' · ' + URBAN_WORDS[n];
+      update();
+    }; })(i);
+    scale.appendChild(b);
+  }
+
+  /* ---------- Q3 ---------- */
+  var chips = $('chips');
+  BOROUGHS.forEach(function(name){
+    var c = document.createElement('button');
+    c.type = 'button'; c.className = 'chip' + (name === 'Outside NYC' ? ' other' : '');
+    c.setAttribute('role','radio'); c.setAttribute('aria-checked','false');
+    c.innerHTML = '<span class="dot"></span>' + (name === 'Outside NYC' ? 'I don’t live in NYC' : name);
+    c.onclick = function(){
+      state.borough = name;
+      Array.prototype.forEach.call(chips.children, function(x){
+        var on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-checked', on);
+      });
+      $('zipField').classList.add('show');
+      $('placeField').classList.toggle('show', name === 'Outside NYC');
+      update();
+    };
+    chips.appendChild(c);
+  });
+  $('zip').addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g,'').slice(0,5);
+    $('zipErr').textContent = '';
+    update();
+  });
+  $('zip').addEventListener('blur', function(){
+    if (this.value && this.value.length !== 5) $('zipErr').textContent = 'ZIP codes have 5 digits.';
+  });
+  $('place').addEventListener('input', update);
+
+  /* ---------- validation ---------- */
+  function zipOk(){ var z = $('zip').value; return !z || /^\d{5}$/.test(z); }
+  function update(){
+    var done = [state.pigeons !== null, state.urban !== null, state.borough !== null];
+    ['s1','s2','s3'].forEach(function(id, i){ $(id).classList.toggle('done', done[i]); });
+    var missing = [];
+    if (!done[0]) missing.push('pigeons');
+    if (!done[1]) missing.push('how urban');
+    if (!done[2]) missing.push('where you live');
+    var ok = !missing.length && zipOk();
+    $('submit').disabled = !ok;
+    $('need').textContent = missing.length ? 'Still needed: ' + missing.join(', ') + '.' :
+                            (!zipOk() ? 'Check your ZIP code (5 digits) or leave it blank.' : '');
+  }
+
+  /* ---------- submit ---------- */
+  var sending = false;
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (sending || $('submit').disabled) return;
+    sending = true;
+    $('submit').disabled = true; $('submitText').textContent = 'Sending…'; $('serverErr').textContent = '';
+    var payload = {pigeons: state.pigeons, urban: state.urban, borough: state.borough,
+                   zip: $('zip').value, place: $('place').value};
+    var ok = function(res){ sending = false; showThanks(res, payload); };
+    var fail = function(err){
+      sending = false; $('submitText').textContent = 'Submit my pigeon count'; update();
+      $('serverErr').textContent = (err && err.message ? err.message : 'Something went wrong.') + ' Please try again.';
+    };
+    if (live) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submitResponse(payload);
+    else setTimeout(function(){ ok({ok:true,total:42,boroughCount:9,boroughAvg:37.5}); }, 600);
+  });
+
+  function showThanks(res, p){
+    $('survey').style.display = 'none';
+    $('thanks').classList.add('show');
+    window.scrollTo(0,0);
+    if (res && res.total) $('thanksTotal').textContent = 'You’re response #' + res.total + '. Every answer helps map NYC’s pigeons.';
+    if (res && res.boroughCount > 1){
+      var where = p.borough === 'Outside NYC' ? 'outside NYC' : 'in ' + p.borough;
+      $('statLabel').textContent = 'People ' + where + ' see on average';
+      $('statVal').textContent = res.boroughAvg + ' pigeons/day';
+      $('statSub').textContent = 'based on ' + res.boroughCount + ' responses so far · you said ' + (p.pigeons >= 100 ? '100+' : p.pigeons);
+      $('stat').hidden = false;
+    }
+  }
+  $('again').onclick = function(){
+    state = {pigeons:null, urban:null, borough:null};
+    slider.classList.add('untouched'); $('readout').classList.add('untouched');
+    $('pVal').textContent = '?'; $('pUnit').textContent = 'slide to answer'; $('flock').innerHTML = '';
+    setPigeons(20, false);
+    Array.prototype.forEach.call(document.querySelectorAll('.on'), function(x){ x.classList.remove('on'); x.setAttribute('aria-checked','false'); });
+    $('scaleWord').textContent = ''; $('zip').value = ''; $('place').value = '';
+    $('zipField').classList.remove('show'); $('placeField').classList.remove('show');
+    $('stat').hidden = true; $('thanks').classList.remove('show'); $('survey').style.display = '';
+    $('submitText').textContent = 'Submit my pigeon count'; update(); window.scrollTo(0,0);
+  };
+  update();
+})();
+</script>
+</body>
+</html>
